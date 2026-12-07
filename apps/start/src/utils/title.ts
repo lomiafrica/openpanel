@@ -2,7 +2,7 @@
  * Utility functions for generating page titles
  */
 
-const BASE_TITLE = 'lomi.';
+const BASE_TITLE = 'LOMI. INC';
 
 /**
  * Creates a hierarchical title with the format: "Page Title | Section | lomi."

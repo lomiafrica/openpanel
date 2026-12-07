@@ -9,7 +9,7 @@ export function LogoSquare({ className }: LogoProps) {
     <img
       src="/logo.svg"
       className={cn('rounded-md', className)}
-      alt="lomi."
+      alt="LOMI. INC"
     />
   );
 }
@@ -20,7 +20,7 @@ export function Logo({ className }: LogoProps) {
       className={cn('flex items-center gap-2 text-xl font-medium', className)}
     >
       <LogoSquare className="max-h-8" />
-      <span>lomi.</span>
+      <span>LOMI. INC</span>
     </div>
   );
 }
