@@ -163,7 +163,7 @@ function Component() {
         By creating an account you agree to the{' '}
         <a
           className="underline hover:text-foreground"
-          href="https://openpanel.dev/terms"
+          href="https://lomi.africa/terms"
           rel="noreferrer"
           target="_blank"
         >
@@ -172,7 +172,7 @@ function Component() {
         and{' '}
         <a
           className="underline hover:text-foreground"
-          href="https://openpanel.dev/privacy"
+          href="https://lomi.africa/privacy"
           rel="noreferrer"
           target="_blank"
         >
