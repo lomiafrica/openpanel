@@ -5,15 +5,19 @@ import {
   consumeRecoveryCode,
   createSession,
   deleteSessionTokenCookie,
+  EMAIL_NOT_ALLOWED_MESSAGE,
   generateQrDataUrl,
   generateRecoveryCodes,
   generateSessionToken,
   generateTotpSecret,
+  getAuthPolicy,
   github,
   google,
+  googleHostedDomainHint,
   hashPassword,
   hashRecoveryCodes,
   invalidateSession,
+  isEmailAllowed,
   setLastAuthProviderCookie,
   setSessionTokenCookie,
   validateSessionToken,
@@ -55,6 +59,25 @@ const INVITE_COOKIE = 'inviteId';
 
 const zProvider = z.enum(['email', 'google', 'github']);
 
+/** lomi.africa: DISABLE_PASSWORD_AUTH turns off every password route. */
+function assertPasswordAuthEnabled() {
+  if (getAuthPolicy().disablePasswordAuth) {
+    throw new TRPCAccessError('Email and password sign-in is disabled');
+  }
+}
+
+/** lomi.africa: only ALLOWED_EMAILS / ALLOWED_EMAIL_DOMAINS may hold an account. */
+function assertEmailAllowed(email: string) {
+  if (!isEmailAllowed(email)) {
+    throw new TRPCAccessError(EMAIL_NOT_ALLOWED_MESSAGE);
+  }
+}
+
+/** Google OAuth is usable only with all three of its env vars. */
+function isConfigured(...values: (string | undefined)[]) {
+  return values.every(Boolean);
+}
+
 /**
  * Best-effort consumption of an invite for a user that just authenticated.
  * Failures (expired/invalid invite) must not block the sign-in itself, so we
@@ -77,6 +100,28 @@ async function consumeInviteForUser(
 }
 
 export const authRouter = createTRPCRouter({
+  /**
+   * lomi.africa: which sign-in methods the dashboard should show. Booleans
+   * only; the server enforces the same flags on every route.
+   */
+  providers: publicProcedure.query(() => {
+    const policy = getAuthPolicy();
+    return {
+      google: isConfigured(
+        process.env.GOOGLE_CLIENT_ID,
+        process.env.GOOGLE_CLIENT_SECRET,
+        process.env.GOOGLE_REDIRECT_URI
+      ),
+      github:
+        !policy.disableGithubAuth &&
+        isConfigured(
+          process.env.GITHUB_CLIENT_ID,
+          process.env.GITHUB_CLIENT_SECRET,
+          process.env.GITHUB_REDIRECT_URI
+        ),
+      password: !policy.disablePasswordAuth,
+    };
+  }),
   signOut: publicProcedure.mutation(async ({ ctx }) => {
     deleteSessionTokenCookie(ctx.setCookie);
     if (ctx.session?.session?.id) {
@@ -99,7 +144,14 @@ export const authRouter = createTRPCRouter({
         });
       }
 
+      if (provider === 'email') {
+        throw new TRPCAccessError('Unsupported provider');
+      }
+
       if (provider === 'github') {
+        if (getAuthPolicy().disableGithubAuth) {
+          throw new TRPCAccessError('GitHub sign-in is disabled');
+        }
         const state = Arctic.generateState();
         const url = github.createAuthorizationURL(state, [
           'user:email',
@@ -123,6 +175,11 @@ export const authRouter = createTRPCRouter({
         'profile',
         'email',
       ]);
+      // A hint for Google's account picker only; the callback checks the email.
+      const hostedDomain = googleHostedDomainHint();
+      if (hostedDomain) {
+        url.searchParams.set('hd', hostedDomain);
+      }
 
       ctx.setCookie('google_oauth_state', state, {
         maxAge: 60 * 10,
@@ -139,6 +196,8 @@ export const authRouter = createTRPCRouter({
   signUpEmail: publicProcedure
     .input(zSignUpEmail)
     .mutation(async ({ input, ctx }) => {
+      assertPasswordAuthEnabled();
+      assertEmailAllowed(input.email);
       const isRegistrationAllowed = await getIsRegistrationAllowed(
         input.inviteId
       );
@@ -194,6 +253,8 @@ export const authRouter = createTRPCRouter({
     )
     .input(zSignInEmail)
     .mutation(async ({ input, ctx }) => {
+      assertPasswordAuthEnabled();
+      assertEmailAllowed(input.email);
       const provider = 'email';
       const password = input.password.trim();
 
@@ -276,6 +337,7 @@ export const authRouter = createTRPCRouter({
     )
     .input(z.object({ code: zTotpOrRecoveryCode }))
     .mutation(async ({ input, ctx }) => {
+      assertPasswordAuthEnabled();
       const challengeId = ctx.cookies[TWO_FACTOR_COOKIE];
       if (!challengeId) {
         throw new TRPCAccessError('No active two-factor challenge');
@@ -500,6 +562,7 @@ export const authRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ input, ctx }) => {
+      assertPasswordAuthEnabled();
       const { token, password } = input;
 
       const resetPassword = await db.resetPassword.findUnique({
@@ -539,6 +602,7 @@ export const authRouter = createTRPCRouter({
     )
     .input(zRequestResetPassword)
     .mutation(async ({ input, ctx }) => {
+      assertPasswordAuthEnabled();
       const user = await getUserAccount({
         email: input.email,
         provider: 'email',

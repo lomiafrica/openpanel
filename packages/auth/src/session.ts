@@ -5,6 +5,7 @@ import {
   encodeBase32LowerCaseNoPadding,
   encodeHexLowerCase,
 } from '@oslojs/encoding';
+import { EmailNotAllowedError, isEmailAllowed } from './email-policy';
 
 export function generateSessionToken(): string {
   const bytes = new Uint8Array(20);
@@ -17,6 +18,15 @@ export async function createSession(
   token: string,
   userId: string
 ): Promise<Session> {
+  // lomi.africa: every sign-in path ends here, so no session is ever minted
+  // for an email outside ALLOWED_EMAILS / ALLOWED_EMAIL_DOMAINS.
+  const owner = await db.user.findUnique({
+    where: { id: userId },
+    select: { email: true },
+  });
+  if (!isEmailAllowed(owner?.email)) {
+    throw new EmailNotAllowedError();
+  }
   const sessionId = encodeHexLowerCase(sha256(new TextEncoder().encode(token)));
   const session: Session = {
     id: sessionId,
@@ -91,6 +101,10 @@ export async function validateSessionToken(
     return EMPTY_SESSION;
   }
   const { user, ...session } = result;
+  // lomi.africa: a session that outlived the staff rule stops resolving.
+  if (!isEmailAllowed(user.email)) {
+    return EMPTY_SESSION;
+  }
   if (Date.now() >= session.expiresAt.getTime()) {
     await db.session.delete({ where: { id: sessionId } });
     return EMPTY_SESSION;
