@@ -64,8 +64,12 @@ export async function resolveSession(
     return demo.userId === null ? null : demo;
   }
 
+  // A session that outlived the staff rule (an account from before it, or an
+  // allowlist that shrank) stops resolving instead of waiting to expire.
+  const permitted = (email: string | undefined) => auth.isEmailAllowed(email);
+
   const session = await auth.getAuthSession(headers, setCookie);
-  if (session) {
+  if (session && permitted(session.user.email)) {
     return session;
   }
 
@@ -73,7 +77,7 @@ export async function resolveSession(
     const result = await runWithAlsSession(auth.decodeSessionToken(token), () =>
       auth.validateSessionToken(token)
     );
-    if (result.userId !== null) {
+    if (result.userId !== null && permitted(result.user.email)) {
       await auth.upgradeLegacySession(result.session, setCookie);
       return result;
     }

@@ -267,3 +267,30 @@ test('the demo user wins over any cookie', async () => {
 
   expect((await resolveSession(ctx, request))?.userId).toBe('demo');
 });
+
+test('a live session whose email fails the staff rule resolves to nobody', async () => {
+  const session = { id: 'sess_out', token: 'out-token', userId: USER.id };
+  const auth = {
+    api: {
+      getSession: () =>
+        Promise.resolve({
+          headers: new Headers(),
+          response: {
+            session,
+            user: { ...USER, name: '', emailVerified: false },
+          },
+        }),
+    },
+  };
+  const db = { session: { findUnique: () => Promise.resolve(null) } };
+  const ctx = ctxWithAuth({ auth, db });
+  ctx.config.auth.allowedEmailDomains = ['lomi.africa'];
+  const { request: outsider } = capturingRequest(
+    'openpanel.session_token=anything'
+  );
+
+  expect(await resolveSession(ctx, outsider)).toBeNull();
+
+  ctx.config.auth.allowedEmailDomains = ['openpanel.dev'];
+  expect((await resolveSession(ctx, outsider))?.userId).toBe(USER.id);
+});

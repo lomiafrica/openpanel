@@ -39,6 +39,17 @@ export interface AuthConfig {
    */
   allowRegistration: boolean | undefined;
   allowInvitation: boolean | undefined;
+  /**
+   * ALLOWED_EMAIL_DOMAINS: only emails on these domains may sign in or sign up.
+   * Empty (with `allowedEmails` empty) means no restriction.
+   */
+  allowedEmailDomains: string[];
+  /** ALLOWED_EMAILS: when non-empty, only these exact emails; domains are ignored. */
+  allowedEmails: string[];
+  /** DISABLE_PASSWORD_AUTH: no email/password sign-in, sign-up or reset. */
+  disablePasswordAuth: boolean;
+  /** DISABLE_GITHUB_AUTH: GitHub sign-in is never offered or accepted. */
+  disableGithubAuth: boolean;
   github: OAuthClientConfig;
   google: OAuthClientConfig;
   /** The same Google client, redirected at the Search Console callback. */
