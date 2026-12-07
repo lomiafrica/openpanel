@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router';
-import { LogoSquare } from './logo';
 import { cn } from '@/utils/cn';
 
 export function LoginNavbar({ className }: { className?: string }) {
@@ -10,10 +9,9 @@ export function LoginNavbar({ className }: { className?: string }) {
         className
       )}
     >
-      <Link className="row items-center gap-2" to="/">
-        <LogoSquare className="size-8 shrink-0" />
-        <span className="font-semibold text-foreground text-sm tracking-tight">
-          lomi.
+      <Link className="row items-center" to="/">
+        <span className="font-bold text-foreground text-sm tracking-[0.06em]">
+          LOMI. INC
         </span>
       </Link>
     </div>

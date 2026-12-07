@@ -44,44 +44,17 @@ function LoginPage() {
   );
 
   return (
-    <div className="col w-full gap-8 text-left">
-      <div>
-        <h1 className="mb-2 font-bold text-3xl text-foreground">Sign in</h1>
-        {providers.password && (
-          <p className="text-muted-foreground">
-            Don't have an account?{' '}
-            <a
-              className="font-medium text-foreground underline"
-              href="/onboarding"
-            >
-              Create one today
-            </a>
-          </p>
-        )}
-      </div>
+    <div className="col mx-auto w-full max-w-[300px] gap-6 text-center">
       {error && (
         <Alert
-          className="mb-6 border-destructive/20 bg-destructive/10 text-left"
+          className="border-destructive/20 bg-destructive/10 text-left"
           variant="destructive"
         >
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Error</AlertTitle>
           <AlertDescription>
             <p>{error}</p>
-            {correlationId && (
-              <>
-                <p>Correlation ID: {correlationId}</p>
-                <p className="mt-2">
-                  Contact us if you have any issues.{' '}
-                  <a
-                    className="font-medium underline"
-                    href={`mailto:hello@lomi.africa?subject=Login%20Issue%20-%20Correlation%20ID%3A%20${correlationId}`}
-                  >
-                    hello@lomi.africa
-                  </a>
-                </p>
-              </>
-            )}
+            {correlationId && <p>Correlation ID: {correlationId}</p>}
           </AlertDescription>
         </Alert>
       )}
