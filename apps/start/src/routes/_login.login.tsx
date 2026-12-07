@@ -75,9 +75,9 @@ function LoginPage() {
                   Contact us if you have any issues.{' '}
                   <a
                     className="font-medium underline"
-                    href={`mailto:hello@openpanel.dev?subject=Login%20Issue%20-%20Correlation%20ID%3A%20${correlationId}`}
+                    href={`mailto:hello@lomi.africa?subject=Login%20Issue%20-%20Correlation%20ID%3A%20${correlationId}`}
                   >
-                    hello[at]openpanel.dev
+                    hello@lomi.africa
                   </a>
                 </p>
               </>

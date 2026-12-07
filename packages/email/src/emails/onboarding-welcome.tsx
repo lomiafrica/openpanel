@@ -15,14 +15,14 @@ export type Props = z.infer<typeof zOnboardingWelcome>;
 export default OnboardingWelcome;
 export function OnboardingWelcome({
   firstName,
-  dashboardUrl = 'https://dashboard.openpanel.dev',
+  dashboardUrl = 'https://panel.lomi.africa',
   hasData = false,
   unsubscribeUrl,
 }: Props & { unsubscribeUrl?: string }) {
   return (
     <Layout unsubscribeUrl={unsubscribeUrl}>
       <Text>Hi{firstName ? ` ${firstName}` : ''},</Text>
-      <Text>Carl here. I build OpenPanel. Thanks for signing up.</Text>
+      <Text>Welcome to lomi. Analytics.</Text>
       <Text>
         Your trial runs for 30 days with everything included. No card needed
         until you decide to stay.
@@ -50,7 +50,7 @@ export function OnboardingWelcome({
               <Link
                 key="install"
                 href={withUtm(
-                  'https://openpanel.dev/docs/get-started/install-openpanel',
+                  'https://docs.lomi.africa',
                   'onboarding-welcome',
                 )}
               >
@@ -59,7 +59,7 @@ export function OnboardingWelcome({
               <Link
                 key="track"
                 href={withUtm(
-                  'https://openpanel.dev/docs/get-started/track-events',
+                  'https://docs.lomi.africa',
                   'onboarding-welcome',
                 )}
               >
@@ -77,6 +77,6 @@ export function OnboardingWelcome({
 
 OnboardingWelcome.PreviewProps = {
   firstName: 'Alex',
-  dashboardUrl: 'https://dashboard.openpanel.dev/org-id',
+  dashboardUrl: 'https://panel.lomi.africa/org-id',
   hasData: false,
 };

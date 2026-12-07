@@ -34,13 +34,8 @@ export function PublicPageCard({
         {showFooter && (
           <div className="p-6 text-sm max-w-sm col gap-1 text-muted-foreground">
             <p>
-              Powered by{' '}
-              <a href="https://openpanel.dev" className="font-medium">
-                OpenPanel.dev
-              </a>
-              {' · '}
-              <a href="https://dashboard.openpanel.dev/onboarding">
-                Try it for free today!
+              <a href="https://lomi.africa" className="font-medium">
+                lomi.
               </a>
             </p>
           </div>

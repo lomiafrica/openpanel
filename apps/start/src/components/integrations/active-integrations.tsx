@@ -70,7 +70,7 @@ export function ActiveIntegrations() {
             </IntegrationCardLogo>
           }
           name="No integrations yet"
-          description="Integrations allow you to connect your systems to OpenPanel. You can add them in the available integrations section."
+          description="Integrations allow you to connect your systems to lomi.. You can add them in the available integrations section."
         />
       )}
       <AnimatePresence mode="popLayout">

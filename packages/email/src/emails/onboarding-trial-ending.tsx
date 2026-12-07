@@ -21,7 +21,7 @@ export type Props = z.infer<typeof zOnboardingTrialEnding>;
 export default OnboardingTrialEnding;
 export function OnboardingTrialEnding({
   firstName,
-  billingUrl = 'https://dashboard.openpanel.dev',
+  billingUrl = 'https://panel.lomi.africa',
   recommendedPlan,
   trialEndDate,
   hasData = true,
@@ -43,7 +43,7 @@ export function OnboardingTrialEnding({
           days to see if it's useful:{' '}
           <Link
             href={withUtm(
-              'https://openpanel.dev/docs/get-started/install-openpanel',
+              'https://docs.lomi.africa',
               'onboarding-trial-ending',
             )}
           >
@@ -93,7 +93,7 @@ export function OnboardingTrialEnding({
 
 OnboardingTrialEnding.PreviewProps = {
   firstName: 'Alex',
-  billingUrl: 'https://dashboard.openpanel.dev/org-id/billing',
+  billingUrl: 'https://panel.lomi.africa/org-id/billing',
   recommendedPlan: '100K events per month for $20.00',
   trialEndDate: 'June 16',
   hasData: true,

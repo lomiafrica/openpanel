@@ -327,7 +327,7 @@ export async function buildApp(
     await instance.register(fastifyZodOpenApiPlugin);
     await instance.register(fastifySwagger, {
       openapi: {
-        info: { title: 'OpenPanel API', version: '1.0.0' },
+        info: { title: 'lomi. Analytics API', version: '1.0.0' },
         openapi: '3.1.0',
         tags: [
           { name: 'Track', description: 'Track events and sessions' },
@@ -367,7 +367,7 @@ export async function buildApp(
     instance.get('/healthz/live', { schema: { hide: true } }, liveness);
     instance.get('/healthz/ready', { schema: { hide: true } }, readiness);
     instance.get('/', { schema: { hide: true } }, (_request, reply) =>
-      reply.send({ status: 'ok', message: 'Successfully running OpenPanel.dev API' }),
+      reply.send({ status: 'ok', message: 'Successfully running lomi. Analytics API' }),
     );
   });
 

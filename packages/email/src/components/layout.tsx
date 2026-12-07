@@ -50,10 +50,10 @@ export function Layout({ children, unsubscribeUrl }: Props) {
           >
             <Section className="p-6">
               <Img
-                src={'https://openpanel.dev/logo.png'}
-                width="80"
-                height="80"
-                alt="OpenPanel Logo"
+                src={'https://panel.lomi.africa/logo.svg'}
+                width="48"
+                height="48"
+                alt="lomi."
                 style={{ borderRadius: 4 }}
               />
             </Section>

@@ -57,7 +57,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         content: 'width=device-width, initial-scale=1',
       },
     ],
-    title: 'OpenPanel.dev',
+    title: 'lomi.',
     links: [
       {
         rel: 'stylesheet',
@@ -105,16 +105,6 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <Providers>{children}</Providers>
         <ThemeScriptOnce />
         <Scripts />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `window.$ujq=window.$ujq||[];window.uj=window.uj||new Proxy({},{get:(_,p)=>(...a)=>window.$ujq.push([p,...a])});document.head.appendChild(Object.assign(document.createElement('script'),{src:'https://cdn.userjot.com/sdk/v2/uj.js',type:'module',async:!0}));`,
-          }}
-        />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `window.uj.init('cm6thlmwr03xr13jghznx87gk', { widget: true, trigger: 'custom' });`,
-          }}
-        />
         <div className="hidden">
           <div className="bg-chart-0 text-chart-0" />
           <div className="bg-chart-1 text-chart-1" />

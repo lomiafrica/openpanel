@@ -390,8 +390,8 @@ function BadgeWidgetSection({ widget, dashboardUrl }: BadgeWidgetSectionProps) {
       ? `${dashboardUrl}/widget/badge?shareId=${widget.id}`
       : null;
   const badgeEmbedCode = badgeUrl
-    ? `<a href="https://openpanel.dev" style="display: inline-block; overflow: hidden; border-radius: 8px;">
-  <iframe src="${badgeUrl}" height="48" width="250" style="border: none; overflow: hidden; pointer-events: none;" title="OpenPanel Analytics Badge"></iframe>
+    ? `<a href="https://lomi.africa" style="display: inline-block; overflow: hidden; border-radius: 8px;">
+  <iframe src="${badgeUrl}" height="48" width="250" style="border: none; overflow: hidden; pointer-events: none;" title="lomi. Analytics Badge"></iframe>
 </a>`
     : null;
 
@@ -406,7 +406,7 @@ function BadgeWidgetSection({ widget, dashboardUrl }: BadgeWidgetSectionProps) {
           <span className="title">Analytics Badge</span>
           <p className="text-muted-foreground">
             A Product Hunt-style badge showing your 30-day unique visitor count.
-            Perfect for showcasing your analytics powered by OpenPanel.
+            Perfect for showcasing your analytics powered by lomi..
           </p>
         </div>
       </WidgetHead>
@@ -432,7 +432,7 @@ function BadgeWidgetSection({ widget, dashboardUrl }: BadgeWidgetSectionProps) {
           <h3 className="text-sm font-medium">Preview</h3>
           <div className="border rounded-lg p-4 bg-muted/30">
             <a
-              href="https://openpanel.dev"
+              href="https://lomi.africa"
               target="_blank"
               rel="noopener noreferrer"
               style={{

@@ -8,7 +8,7 @@
  */
 export function withUtm(url: string, campaign: string): string {
   const next = new URL(url);
-  next.searchParams.set('utm_source', 'openpanel');
+  next.searchParams.set('utm_source', 'lomi');
   next.searchParams.set('utm_medium', 'email');
   next.searchParams.set('utm_campaign', campaign);
   return next.toString();

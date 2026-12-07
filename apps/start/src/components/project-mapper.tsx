@@ -55,7 +55,7 @@ export function ProjectMapper({
       </div>
       {fields.length === 0 && (
         <p className="text-sm text-muted-foreground leading-normal">
-          Map source project IDs to your OpenPanel projects. If you skip mapping
+          Map source project IDs to your lomi. projects. If you skip mapping
           all data will be imported to your current project.
         </p>
       )}
@@ -77,7 +77,7 @@ export function ProjectMapper({
                 </div>
                 <div className="flex-1">
                   <Label className="text-xs text-muted-foreground">
-                    To (OpenPanel Project)
+                    To (lomi. Project)
                   </Label>
                   <Select
                     value={watch(`projectMapper.${index}.to`)}

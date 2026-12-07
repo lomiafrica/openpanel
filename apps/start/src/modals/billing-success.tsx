@@ -37,7 +37,7 @@ export default function BillingSuccess() {
           Subscription updated successfully
         </h2>
         <p className="text-center mb-12 max-w-md text-base leading-normal">
-          Thank you for your purchase! You have now full access to OpenPanel. If
+          Thank you for your purchase! You have now full access to lomi.. If
           you have any questions or feedback, please don't hesitate to contact
           us.
         </p>

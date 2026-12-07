@@ -20,7 +20,7 @@ export const Route = createFileRoute(
 });
 
 const TOKEN_PLACEHOLDER = 'BASE64_TOKEN';
-const DOCS_URL = 'https://openpanel.dev/docs/mcp';
+const DOCS_URL = 'https://docs.lomi.africa';
 
 type AiClient = {
   id: string;
@@ -51,7 +51,7 @@ const buildClients = (mcpEndpoint: string): AiClient[] => {
         JSON.stringify(
           {
             mcpServers: {
-              openpanel: {
+              'lomi-analytics': {
                 type: 'streamable-http',
                 url,
               },
@@ -71,7 +71,7 @@ const buildClients = (mcpEndpoint: string): AiClient[] => {
         </>
       ),
       language: 'bash',
-      snippet: () => `claude mcp add --transport http openpanel "${url}"`,
+      snippet: () => `claude mcp add --transport http lomi-analytics "${url}"`,
     },
     {
       id: 'cursor',
@@ -88,7 +88,7 @@ const buildClients = (mcpEndpoint: string): AiClient[] => {
         JSON.stringify(
           {
             mcpServers: {
-              openpanel: {
+              'lomi-analytics': {
                 url,
                 transport: 'streamable-http',
               },
@@ -113,7 +113,7 @@ const buildClients = (mcpEndpoint: string): AiClient[] => {
         JSON.stringify(
           {
             mcpServers: {
-              openpanel: {
+              'lomi-analytics': {
                 serverUrl: url,
               },
             },
@@ -137,7 +137,7 @@ const buildClients = (mcpEndpoint: string): AiClient[] => {
         JSON.stringify(
           {
             servers: {
-              openpanel: {
+              'lomi-analytics': {
                 type: 'http',
                 url,
               },
@@ -160,7 +160,7 @@ const buildClients = (mcpEndpoint: string): AiClient[] => {
       snippet: () =>
         JSON.stringify(
           {
-            name: 'openpanel',
+            name: 'lomi-analytics',
             transport: 'streamable-http',
             url,
           },
@@ -183,7 +183,7 @@ function Component() {
         <h2 className="font-semibold text-lg">MCP Server</h2>
         <p className="text-muted-foreground text-sm">
           Connect any MCP-compatible AI client (Claude, Cursor, Windsurf, …) to
-          your OpenPanel data. The server is read-only and exposes 38 tools for
+          your lomi. analytics data. The server is read-only and exposes 38 tools for
           querying events, sessions, profiles, funnels, retention and more.
         </p>
       </div>

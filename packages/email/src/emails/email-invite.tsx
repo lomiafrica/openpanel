@@ -12,7 +12,7 @@ export type Props = z.infer<typeof zEmailInvite>;
 export default EmailInvite;
 export function EmailInvite({
   organizationName = 'Acme Co',
-  url = 'https://openpanel.dev',
+  url = 'https://lomi.africa',
   unsubscribeUrl,
 }: Props & { unsubscribeUrl?: string }) {
   return (

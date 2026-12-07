@@ -70,7 +70,7 @@ export function VerifyFaq({
     payload: {
       name: 'screen_view',
       properties: {
-        __title: `Testing OpenPanel - ${project.name}`,
+        __title: `Testing lomi. - ${project.name}`,
         __path: `${project.domain}`,
         __referrer: `${context.dashboardUrl}`,
       },
@@ -165,12 +165,12 @@ export function VerifyFaq({
             </div>
             <p>
               Still have issues? Join our{' '}
-              <a className="underline" href="https://go.openpanel.dev/discord">
+              <a className="underline" href="https://lomi.africa">
                 discord channel
               </a>{' '}
               give us an email at{' '}
-              <a className="underline" href="mailto:hello@openpanel.dev">
-                hello@openpanel.dev
+              <a className="underline" href="mailto:hello@lomi.africa">
+                hello@lomi.africa
               </a>{' '}
               and we&apos;ll help you out.
             </p>

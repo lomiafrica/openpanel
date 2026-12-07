@@ -36,7 +36,7 @@ export const Route = createFileRoute('/share/report/$shareId')({
       return {
         meta: [
           {
-            title: 'Share not found - OpenPanel.dev',
+            title: 'Share not found - lomi.',
           },
         ],
       };
@@ -45,7 +45,7 @@ export const Route = createFileRoute('/share/report/$shareId')({
     return {
       meta: [
         {
-          title: `${loaderData.share.report.name || 'Report'} - ${loaderData.share.organization?.name} - OpenPanel.dev`,
+          title: `${loaderData.share.report.name || 'Report'} - ${loaderData.share.organization?.name} - lomi.`,
         },
       ],
     };

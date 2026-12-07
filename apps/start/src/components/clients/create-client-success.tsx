@@ -52,7 +52,7 @@ export function CreateClientSuccess({ id, secret, type }: Props) {
           Read our{' '}
           <a
             target="_blank"
-            href="https://openpanel.dev/docs"
+            href="https://docs.lomi.africa"
             className="underline"
             rel="noreferrer"
           >

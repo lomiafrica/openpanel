@@ -48,7 +48,7 @@ export function OnboardingWhatToTrack({
       ) : (
         <>
           <Text>
-            You created your OpenPanel account two days ago, but no events have
+            You created your lomi. account two days ago, but no events have
             come in yet.
           </Text>
           <Text>
@@ -56,7 +56,7 @@ export function OnboardingWhatToTrack({
             blocking the script. Both are quick to sort out:{' '}
             <Link
               href={withUtm(
-                'https://openpanel.dev/docs/get-started/install-openpanel',
+                'https://docs.lomi.africa',
                 'onboarding-what-to-track',
               )}
             >

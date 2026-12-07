@@ -11,7 +11,7 @@ const testimonials = [
     key: 'thomas',
     bgImage: '/img-1.webp',
     quote:
-      "OpenPanel is BY FAR the best open-source analytics I've ever seen. Better UX/UI, many more features, and incredible support from the founder.",
+      "lomi. is BY FAR the best open-source analytics I've ever seen. Better UX/UI, many more features, and incredible support from the founder.",
     author: 'Thomas Sanlis',
     site: 'uneed.best',
   },
@@ -19,7 +19,7 @@ const testimonials = [
     key: 'julien',
     bgImage: '/img-2.webp',
     quote:
-      'After testing several product analytics tools, we chose OpenPanel and we are very satisfied. Profiles and Conversion Events are our favorite features.',
+      'After testing several product analytics tools, we chose lomi. and we are very satisfied. Profiles and Conversion Events are our favorite features.',
     author: 'Julien Hany',
     site: 'strackr.com',
   },
@@ -35,7 +35,7 @@ const testimonials = [
     key: 'selfhost',
     bgImage: '/img-4.webp',
     quote:
-      "After paying a lot to PostHog for years, OpenPanel gives us the same — in many ways better — analytics while keeping full ownership of our data. We don't want to run any business without OpenPanel anymore.",
+      "After paying a lot to PostHog for years, lomi. gives us the same — in many ways better — analytics while keeping full ownership of our data. We don't want to run any business without lomi. anymore.",
     author: 'Self-hosting user',
     site: undefined,
   },

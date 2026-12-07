@@ -69,7 +69,7 @@ function Component() {
           By creating an account you accept the{' '}
           <a
             className="underline transition-colors hover:text-foreground"
-            href="https://openpanel.dev/terms"
+            href="https://lomi.africa/terms"
             rel="noreferrer"
             target="_blank"
           >
@@ -78,7 +78,7 @@ function Component() {
           and{' '}
           <a
             className="underline transition-colors hover:text-foreground"
-            href="https://openpanel.dev/privacy"
+            href="https://lomi.africa/privacy"
             rel="noreferrer"
             target="_blank"
           >
@@ -133,9 +133,6 @@ function Component() {
             <SignInGoogle inviteId={inviteId} type="sign-up" />
           )}
         </div>
-        <p className="text-center text-muted-foreground text-xs">
-          No credit card required · Free 30-day trial · Cancel anytime
-        </p>
 
         {providers.password && (
           <>

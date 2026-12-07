@@ -50,7 +50,7 @@ const ConnectWeb = ({ clients }: Props) => {
     // },
   });
 </script>
-<script src="https://openpanel.dev/op1.js" defer async></script>`;
+<script src="https://panel.lomi.africa/op1.js" defer async></script>`;
   return (
     <div className="col gap-4">
       <div className="col gap-2">
@@ -105,7 +105,7 @@ const ConnectWeb = ({ clients }: Props) => {
           Missing a framework?{' '}
           <a
             className="text-foreground underline"
-            href="mailto:hello@openpanel.dev"
+            href="mailto:hello@lomi.africa"
           >
             Let us know!
           </a>
