@@ -1,4 +1,4 @@
-const BASE_TITLE = 'OpenPanel.dev';
+const BASE_TITLE = 'LOMI. INC';
 
 export function createTitle(
   pageTitle: string,

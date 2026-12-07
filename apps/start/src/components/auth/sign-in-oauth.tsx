@@ -87,7 +87,7 @@ export function SignInOAuth({
       toast.error(error.message);
     },
   });
-  const verb = type === 'sign-in' ? 'Sign in' : 'Sign up';
+  const verb = type === 'sign-in' ? 'Connect' : 'Sign up';
   return (
     <div className="relative">
       <Button

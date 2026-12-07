@@ -57,7 +57,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         content: 'width=device-width, initial-scale=1',
       },
     ],
-    title: 'OpenPanel.dev',
+    title: 'LOMI. INC',
     links: [
       {
         rel: 'stylesheet',

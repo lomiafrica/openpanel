@@ -102,8 +102,8 @@ function LoginPage() {
   return (
     <div className="col w-full gap-8">
       <AuthHeading
-        description="Sign in to your OpenPanel account."
-        title="Welcome back"
+        description="Sign in with your @lomi.africa Google account."
+        title="LOMI. INC Analytics"
       />
 
       {error && (
@@ -113,16 +113,7 @@ function LoginPage() {
           <AlertDescription>
             <p>{signInErrorMessage(error, errorDescription)}</p>
             {correlationId && (
-              <p className="mt-2">
-                Reference: {correlationId}.{' '}
-                <a
-                  className="font-medium underline"
-                  href={`mailto:hello@openpanel.dev?subject=${encodeURIComponent(`Login Issue - Correlation ID: ${correlationId}`)}`}
-                >
-                  Email us
-                </a>{' '}
-                and we will sort it out.
-              </p>
+              <p className="mt-2">Reference: {correlationId}.</p>
             )}
           </AlertDescription>
         </Alert>
@@ -166,9 +157,8 @@ function LoginPage() {
         </>
       )}
 
-      {registrationAllowed && (
+      {registrationAllowed && providers.password && (
         <p className="text-center text-muted-foreground text-sm">
-          New to OpenPanel?{' '}
           <a
             className="font-medium text-foreground underline"
             href={signUpHref}
