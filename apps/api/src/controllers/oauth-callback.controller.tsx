@@ -1,9 +1,13 @@
 import {
   Arctic,
   createSession,
+  EMAIL_NOT_ALLOWED_MESSAGE,
+  EmailNotAllowedError,
   generateSessionToken,
+  getAuthPolicy,
   github,
   google,
+  isEmailAllowed,
   type OAuth2Tokens,
   setLastAuthProviderCookie,
   setSessionTokenCookie,
@@ -53,6 +57,16 @@ interface OAuthUser {
   lastName?: string;
 }
 
+/**
+ * lomi.africa: only ALLOWED_EMAILS / ALLOWED_EMAIL_DOMAINS get in, whether the
+ * account is new or not. No email in the log: these are not our users.
+ */
+function assertEmailAllowed(oauthUser: OAuthUser, providerName: Provider) {
+  if (!isEmailAllowed(oauthUser.email)) {
+    throw new LogError(EMAIL_NOT_ALLOWED_MESSAGE, { providerName });
+  }
+}
+
 // Shared utility functions
 async function handleExistingUser({
   account,
@@ -67,6 +81,7 @@ async function handleExistingUser({
   inviteId: string | undefined | null;
   reply: FastifyReply;
 }) {
+  assertEmailAllowed(oauthUser, providerName);
   const sessionToken = generateSessionToken();
   const session = await createSession(sessionToken, account.userId);
 
@@ -122,9 +137,31 @@ async function handleNewUser({
   inviteId: string | undefined | null;
   reply: FastifyReply;
 }) {
+  assertEmailAllowed(oauthUser, providerName);
   const existingUser = await db.user.findFirst({
-    where: { email: oauthUser.email },
+    where: { email: { equals: oauthUser.email, mode: 'insensitive' } },
   });
+
+  // lomi.africa: with password sign-in turned off, a staff member who signed
+  // up with email/password must still get in. Google has verified the email
+  // and it passed the staff rule, so the Google account joins that user.
+  if (existingUser && providerName === 'google') {
+    const account = await db.account.create({
+      data: {
+        userId: existingUser.id,
+        provider: providerName,
+        providerId: oauthUser.id,
+        email: oauthUser.email,
+      },
+    });
+    return handleExistingUser({
+      account,
+      oauthUser,
+      providerName,
+      inviteId,
+      reply,
+    });
+  }
 
   if (existingUser) {
     throw new LogError(
@@ -169,11 +206,14 @@ async function handleNewUser({
     try {
       await connectUserToOrganization({ user, inviteId });
     } catch (error) {
-      reply.log.error({
-        error,
-        inviteId,
-        user,
-      }, 'error connecting user to organization');
+      reply.log.error(
+        {
+          error,
+          inviteId,
+          user,
+        },
+        'error connecting user to organization'
+      );
     }
   }
 
@@ -317,6 +357,9 @@ async function validateOAuthCallback(
 // Main callback handlers
 export async function githubCallback(req: FastifyRequest, reply: FastifyReply) {
   try {
+    if (getAuthPolicy().disableGithubAuth) {
+      throw new LogError('GitHub sign-in is disabled');
+    }
     const { code } = await validateOAuthCallback(req, 'github');
     const inviteId = req.cookies.inviteId;
     const tokens = await github.validateAuthorizationCode(code);
@@ -406,7 +449,7 @@ function redirectWithError(reply: FastifyReply, error: LogError | unknown) {
     process.env.DASHBOARD_URL || process.env.NEXT_PUBLIC_DASHBOARD_URL!
   );
   url.pathname = '/login';
-  if (error instanceof LogError) {
+  if (error instanceof LogError || error instanceof EmailNotAllowedError) {
     url.searchParams.set('error', error.message);
   } else {
     url.searchParams.set('error', 'An error occurred');
