@@ -598,3 +598,183 @@ test('GitHub asks only for the scope users already granted', async () => {
   expect(params.get('scope')).toBe('user:email');
   expect(params.get('redirect_uri')).toBe(github.redirectUri);
 });
+
+const STAFF_POLICY = {
+  allowedEmailDomains: ['lomi.africa'],
+  allowedEmails: [],
+};
+
+test('staff rule: a Google sign-up outside the allowed domain is refused even when registration is open', async () => {
+  const email = `${PREFIX}-outsider@gmail.test`;
+  const { location } = await googleSignIn(
+    authWith({
+      google: GOOGLE,
+      ...STAFF_POLICY,
+      allowedEmailDomains: ['lomi.test'],
+    }),
+    { sub: 'google-outsider', email }
+  );
+
+  expect(location.pathname).toBe('/login');
+  expect(location.searchParams.get('error')).toBe('unable_to_get_user_info');
+  expect(await deps.db.user.findUnique({ where: { email } })).toBeNull();
+});
+
+test('staff rule: a Google sign-up on the allowed domain is accepted, case-insensitively', async () => {
+  const email = `${PREFIX}-Staff@LOMI.test`;
+  const { location } = await googleSignIn(
+    authWith({
+      google: GOOGLE,
+      ...STAFF_POLICY,
+      allowedEmailDomains: ['lomi.test'],
+    }),
+    { sub: 'google-staff', email }
+  );
+
+  expect(location.toString()).toBe(`${DASHBOARD_URL}/`);
+  expect(
+    await deps.db.user.findFirst({
+      where: { email: { equals: email, mode: 'insensitive' } },
+    })
+  ).not.toBeNull();
+});
+
+test('staff rule: email sign-up outside the domain is refused and creates nothing', async () => {
+  const email = `${PREFIX}-pw-outsider@openpanel.test`;
+  const response = await call(
+    authWith({ ...STAFF_POLICY, allowedEmailDomains: ['lomi.test'] }),
+    '/sign-up/email',
+    { email, password: PASSWORD, name: 'Eve', firstName: 'Eve', lastName: 'X' }
+  );
+
+  expect(response.status).toBe(403);
+  expect(await deps.db.user.findUnique({ where: { email } })).toBeNull();
+});
+
+test('staff rule: an invite does not let an outside email register', async () => {
+  const email = `${PREFIX}-invited-outsider@openpanel.test`;
+  await createInvite(`${PREFIX}-invite-outsider`, email);
+  const response = await call(
+    authWith({ ...STAFF_POLICY, allowedEmailDomains: ['lomi.test'] }),
+    '/sign-up/email',
+    { email, password: PASSWORD, name: 'Eve' },
+    { [INVITE_HEADER]: `${PREFIX}-invite-outsider` }
+  );
+
+  expect(response.status).toBe(403);
+  expect(await deps.db.user.findUnique({ where: { email } })).toBeNull();
+});
+
+/** Its own user: earlier tests change `EXISTING_EMAIL`'s password. */
+async function createPasswordUser(tag: string) {
+  const email = `${PREFIX}-${tag}@openpanel.test`;
+  await deps.db.user.create({
+    data: {
+      id: `${PREFIX}-${tag}`,
+      email,
+      name: 'Grace',
+      accounts: {
+        create: {
+          provider: 'credential',
+          accountId: `${PREFIX}-${tag}`,
+          password: await hashPassword(PASSWORD),
+        },
+      },
+    },
+  });
+  return email;
+}
+
+test('staff rule: an existing account outside the domain cannot sign in', async () => {
+  const email = await createPasswordUser('legacy-outsider');
+  const allowed = await call(authWith({}), '/sign-in/email', {
+    email,
+    password: PASSWORD,
+  });
+  expect(allowed.status).toBe(200);
+
+  const response = await call(
+    authWith({ ...STAFF_POLICY, allowedEmailDomains: ['lomi.test'] }),
+    '/sign-in/email',
+    { email, password: PASSWORD }
+  );
+
+  expect(response.status).toBe(403);
+  expect(cookieNames(response)).not.toContain('openpanel.session_token');
+});
+
+test('staff rule: ALLOWED_EMAILS replaces the domain rule', async () => {
+  const email = await createPasswordUser('allowlist');
+  const response = await call(
+    authWith({
+      allowedEmailDomains: ['openpanel.test'],
+      allowedEmails: ['someone-else@openpanel.test'],
+    }),
+    '/sign-in/email',
+    { email, password: PASSWORD }
+  );
+  expect(response.status).toBe(403);
+
+  const listed = await call(
+    authWith({
+      allowedEmailDomains: ['lomi.test'],
+      allowedEmails: [email.toUpperCase()],
+    }),
+    '/sign-in/email',
+    { email, password: PASSWORD }
+  );
+  expect(listed.status).toBe(200);
+});
+
+test('DISABLE_PASSWORD_AUTH unmounts every password route', async () => {
+  const auth = authWith({ disablePasswordAuth: true });
+  for (const path of [
+    '/sign-in/email',
+    '/sign-up/email',
+    '/request-password-reset',
+    '/reset-password',
+  ]) {
+    const response = await call(auth, path, {
+      email: EXISTING_EMAIL,
+      password: PASSWORD,
+      name: 'Ada',
+    });
+    expect(response.status).toBe(404);
+  }
+});
+
+test('DISABLE_GITHUB_AUTH stops GitHub sign-in even with credentials set', async () => {
+  const github = {
+    clientId: 'github-client',
+    clientSecret: 'github-secret',
+    redirectUri: 'http://api.test/oauth/github/callback',
+  };
+  const start = await call(
+    authWith({ github, disableGithubAuth: true }),
+    '/sign-in/social',
+    { provider: 'github', callbackURL: DASHBOARD_URL }
+  );
+  expect(start.status).toBe(404);
+});
+
+test('Google gets the hd hint for a single allowed domain, and only then', async () => {
+  const hint = async (policy: Parameters<typeof authWith>[0]) => {
+    const start = await call(
+      authWith({ google: GOOGLE, ...policy }),
+      '/sign-in/social',
+      { provider: 'google', callbackURL: DASHBOARD_URL }
+    );
+    const { url } = (await start.json()) as { url: string };
+    return new URL(url).searchParams.get('hd');
+  };
+  expect(await hint({ allowedEmailDomains: ['lomi.africa'] })).toBe(
+    'lomi.africa'
+  );
+  expect(await hint({ allowedEmailDomains: [] })).toBeNull();
+  expect(
+    await hint({
+      allowedEmailDomains: ['lomi.africa'],
+      allowedEmails: ['a@lomi.africa'],
+    })
+  ).toBeNull();
+});

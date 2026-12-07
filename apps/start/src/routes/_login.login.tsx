@@ -23,7 +23,11 @@ const OAUTH_ERROR_MESSAGES: Record<string, string> = {
     'The sign-in took too long or was opened in another tab. Try again.',
   email_not_found: 'Your provider did not share a verified email address',
   unable_to_get_user_info:
-    'We could not get a verified email address from your provider. Verify your email with Google or GitHub and try again.',
+    'We could not get a verified email address from your provider, or that email address is not allowed here. Verify your email with Google or GitHub, and sign in with your work account.',
+  unable_to_create_user:
+    'This email address is not allowed to sign in here. Use your work Google account.',
+  EMAIL_NOT_ALLOWED:
+    'This email address is not allowed to sign in here. Use your work Google account.',
 };
 
 function signInErrorMessage(error: string, description?: string): string {
@@ -144,14 +148,16 @@ function LoginPage() {
               />
             )}
           </div>
-          <Or>or continue with email</Or>
+          {providers.password && <Or>or continue with email</Or>}
         </>
       )}
 
-      <SignInEmailForm
-        inviteId={inviteId}
-        isLastUsed={lastProvider === 'email'}
-      />
+      {providers.password && (
+        <SignInEmailForm
+          inviteId={inviteId}
+          isLastUsed={lastProvider === 'email'}
+        />
+      )}
 
       {providers.devLogin && (
         <>

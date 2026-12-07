@@ -40,6 +40,7 @@ test('providers reports which OAuth features are configured, as booleans only', 
     google: false,
     github: false,
     gsc: false,
+    password: true,
     devLogin: false,
   });
 
@@ -68,6 +69,7 @@ test('providers reports which OAuth features are configured, as booleans only', 
     google: true,
     github: false,
     gsc: true,
+    password: true,
     devLogin: false,
   });
   expect(JSON.stringify(providers)).not.toContain('secret');
@@ -109,6 +111,7 @@ test('Search Console can remain configured while Google sign-in is hidden', asyn
     google: false,
     github: false,
     gsc: true,
+    password: true,
     devLogin: false,
   });
   config.auth.googleGsc.clientSecret = '';

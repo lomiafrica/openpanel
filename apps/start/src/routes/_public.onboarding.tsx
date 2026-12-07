@@ -153,11 +153,11 @@ function Component() {
               />
             )}
           </div>
-          <Or>or sign up with email</Or>
+          {providers.password && <Or>or sign up with email</Or>}
         </>
       )}
 
-      <SignUpEmailForm inviteId={inviteId} />
+      {providers.password && <SignUpEmailForm inviteId={inviteId} />}
 
       <p className="text-center text-muted-foreground text-xs leading-relaxed">
         By creating an account you agree to the{' '}

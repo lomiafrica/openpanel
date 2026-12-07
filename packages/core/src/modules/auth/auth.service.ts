@@ -28,6 +28,7 @@ import {
 } from './src/better-auth';
 import { deleteSessionTokenCookie } from './src/cookie';
 import { parseCookieDomain } from './src/cookie-domain';
+import { isEmailAllowed } from './src/email-policy';
 import { isOAuthClientConfigured } from './src/oauth';
 import { hashPassword, verifyPasswordHash } from './src/password';
 import { decodeSessionToken, hashSessionToken } from './src/token';
@@ -177,6 +178,11 @@ export function createAuthService(
     );
   }
 
+  /** The staff rule (`ALLOWED_EMAIL_DOMAINS` / `ALLOWED_EMAILS`) for an email. */
+  function emailAllowed(email: string | null | undefined): boolean {
+    return isEmailAllowed(deps.config.auth, email);
+  }
+
   function cookieDomainForUrl(
     url: string
   ): ReturnType<typeof parseCookieDomain> {
@@ -199,6 +205,7 @@ export function createAuthService(
     decodeSessionToken,
     hashSessionToken,
     clearSessionCookies,
+    isEmailAllowed: emailAllowed,
     parseCookieDomain: cookieDomainForUrl,
   };
 }
@@ -236,6 +243,8 @@ export async function signOutUser(
 export interface ConfiguredProviders {
   google: boolean;
   github: boolean;
+  /** Email and password sign-in, sign-up and reset are on. */
+  password: boolean;
   gsc: boolean;
   devLogin: boolean;
 }
@@ -244,12 +253,14 @@ export interface ConfiguredProviders {
 export function getConfiguredProviders(
   config: CoreConfig
 ): ConfiguredProviders {
-  const { google, github, googleGsc, devLogin } = config.auth;
+  const { google, github, googleGsc, devLogin, disableGithubAuth } =
+    config.auth;
   return {
     google: isOAuthClientConfigured(google),
-    github: isOAuthClientConfigured(github),
+    github: isOAuthClientConfigured(github) && !disableGithubAuth,
+    password: !config.auth.disablePasswordAuth,
     gsc: isOAuthClientConfigured(googleGsc),
-    devLogin: devLogin !== undefined,
+    devLogin: devLogin !== undefined && !config.auth.disablePasswordAuth,
   };
 }
 

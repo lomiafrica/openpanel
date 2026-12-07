@@ -22,6 +22,7 @@ import type { ISetCookie } from '../../../shared/cookie';
 import { connectUserToOrganization } from '../../organization/organization.service';
 import { INVITE_HEADER, PASSWORD_RESET_REQUIRED } from '../auth.constants';
 import { cookieOptions } from './constants';
+import { googleHostedDomainHint, isEmailAllowed } from './email-policy';
 import { isOAuthClientConfigured } from './oauth';
 import { hashPassword, verifyPasswordHash } from './password';
 import { getIsRegistrationAllowed } from './registration';
@@ -65,6 +66,16 @@ const EXPOSED_PATHS = new Set([
   '/reset-password',
 ]);
 const EXPOSED_PREFIXES = ['/callback/', '/two-factor/'];
+/** Unmounted when DISABLE_PASSWORD_AUTH is set. */
+const PASSWORD_PATHS = new Set([
+  '/sign-in/email',
+  '/sign-up/email',
+  '/request-password-reset',
+  '/reset-password',
+]);
+const EMAIL_NOT_ALLOWED = 'EMAIL_NOT_ALLOWED';
+const EMAIL_NOT_ALLOWED_MESSAGE =
+  'This email address is not allowed to sign in to this workspace';
 
 interface AuthDeps {
   db: Db;
@@ -80,16 +91,21 @@ function isExposedPath(path: string): boolean {
   );
 }
 
-const exposedPathsPlugin = {
-  id: 'openpanel-exposed-paths',
-  onRequest: async (request: Request) => {
-    const path = new URL(request.url).pathname.slice(AUTH_BASE_PATH.length);
-    if (isExposedPath(path)) {
-      return;
-    }
-    return { response: new Response('Not Found', { status: 404 }) };
-  },
-} satisfies BetterAuthPlugin;
+function exposedPathsPlugin(config: CoreConfig) {
+  return {
+    id: 'openpanel-exposed-paths',
+    onRequest: async (request: Request) => {
+      const path = new URL(request.url).pathname.slice(AUTH_BASE_PATH.length);
+      if (
+        isExposedPath(path) &&
+        !(config.auth.disablePasswordAuth && PASSWORD_PATHS.has(path))
+      ) {
+        return;
+      }
+      return { response: new Response('Not Found', { status: 404 }) };
+    },
+  } satisfies BetterAuthPlugin;
+}
 
 interface InviteSource {
   headers?: Headers;
@@ -184,25 +200,31 @@ function redisRateLimitStorage(redis: RedisClient) {
 }
 
 interface ProviderUserInfo {
-  user: { emailVerified: boolean };
+  user: { emailVerified: boolean; email?: string | null };
 }
 
 /**
  * No user unless the provider verified the email, so nobody signs in or links
- * on an address they never proved they own. better-auth turns `null` into
+ * on an address they never proved they own, and none unless the email passes
+ * the staff rule (`isEmailAllowed`). better-auth turns `null` into
  * `?error=unable_to_get_user_info`.
  */
 function requireVerifiedEmail<T extends ProviderUserInfo>(
+  config: CoreConfig,
   getUserInfo: (token: OAuth2Tokens) => Promise<T | null>
 ) {
   return async (token: OAuth2Tokens): Promise<T | null> => {
     const info = await getUserInfo(token);
-    return info?.user.emailVerified ? info : null;
+    if (!info?.user.emailVerified) {
+      return null;
+    }
+    return isEmailAllowed(config.auth, info.user.email) ? info : null;
   };
 }
 
 function socialProviders(config: CoreConfig) {
   const { google, github } = config.auth;
+  const hostedDomain = googleHostedDomainHint(config.auth);
   const googleOptions = {
     clientId: google.clientId,
     clientSecret: google.clientSecret,
@@ -233,19 +255,26 @@ function socialProviders(config: CoreConfig) {
     ...(isOAuthClientConfigured(google) && {
       google: {
         ...googleOptions,
+        // `hd` only steers Google's account picker. It is added here, not to
+        // `googleOptions`, so the callback does not turn it into a check:
+        // `getUserInfo` below is what decides, on the verified email.
+        ...(hostedDomain && { hd: hostedDomain }),
         getUserInfo: requireVerifiedEmail(
+          config,
           googleProvider(googleOptions).getUserInfo
         ),
       },
     }),
-    ...(isOAuthClientConfigured(github) && {
-      github: {
-        ...githubOptions,
-        getUserInfo: requireVerifiedEmail(
-          githubProvider(githubOptions).getUserInfo
-        ),
-      },
-    }),
+    ...(isOAuthClientConfigured(github) &&
+      !config.auth.disableGithubAuth && {
+        github: {
+          ...githubOptions,
+          getUserInfo: requireVerifiedEmail(
+            config,
+            githubProvider(githubOptions).getUserInfo
+          ),
+        },
+      }),
   };
 }
 
@@ -288,7 +317,7 @@ function buildAuth(deps: AuthDeps, secret: string) {
     },
     socialProviders: socialProviders(config),
     emailAndPassword: {
-      enabled: true,
+      enabled: !config.auth.disablePasswordAuth,
       minPasswordLength: MIN_PASSWORD_LENGTH,
       maxPasswordLength: MAX_PASSWORD_LENGTH,
       resetPasswordTokenExpiresIn: RESET_PASSWORD_TOKEN_SECONDS,
@@ -315,9 +344,35 @@ function buildAuth(deps: AuthDeps, secret: string) {
       },
     },
     databaseHooks: {
+      // Every sign-in mints a session, so this also stops accounts that
+      // predate the rule (or were imported) from signing back in.
+      session: {
+        create: {
+          before: async (session) => {
+            const owner = await db.user.findUnique({
+              where: { id: session.userId },
+              select: { email: true },
+            });
+            if (!isEmailAllowed(config.auth, owner?.email)) {
+              throw new APIError('FORBIDDEN', {
+                code: EMAIL_NOT_ALLOWED,
+                message: EMAIL_NOT_ALLOWED_MESSAGE,
+              });
+            }
+          },
+        },
+      },
       user: {
         create: {
           before: async (user, ctx) => {
+            // First, whatever the path (Google, GitHub, password, invite) and
+            // whether or not registration is open.
+            if (!isEmailAllowed(config.auth, user.email)) {
+              throw new APIError('FORBIDDEN', {
+                code: EMAIL_NOT_ALLOWED,
+                message: EMAIL_NOT_ALLOWED_MESSAGE,
+              });
+            }
             const inviteId = ctx ? await readInviteId(ctx) : undefined;
             if (!(await getIsRegistrationAllowed(deps, inviteId))) {
               throw new APIError('FORBIDDEN', {
@@ -349,7 +404,7 @@ function buildAuth(deps: AuthDeps, secret: string) {
       ipAddress: { ipAddressHeaders: [TRUSTED_IP_HEADER] },
     },
     plugins: [
-      exposedPathsPlugin,
+      exposedPathsPlugin(config),
       twoFactor({
         issuer: 'OpenPanel',
         twoFactorCookieMaxAge: TWO_FACTOR_CHALLENGE_SECONDS,

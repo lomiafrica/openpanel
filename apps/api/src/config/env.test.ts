@@ -406,6 +406,41 @@ describe('derived values, computed once in the transform', () => {
   });
 });
 
+describe('staff-only auth settings', () => {
+  it('defaults to lomi.africa with password and GitHub sign-in left on', () => {
+    expect(loadConfig(base).core.auth).toMatchObject({
+      allowedEmailDomains: ['lomi.africa'],
+      allowedEmails: [],
+      disablePasswordAuth: false,
+      disableGithubAuth: false,
+    });
+  });
+
+  it('reads the domain list, exact emails and the two disable flags', () => {
+    expect(
+      loadConfig({
+        ...base,
+        ALLOWED_EMAIL_DOMAINS: ' @Lomi.Africa, example.org ',
+        ALLOWED_EMAILS: 'Boss@Lomi.Africa',
+        DISABLE_PASSWORD_AUTH: 'true',
+        DISABLE_GITHUB_AUTH: '1',
+      }).core.auth
+    ).toMatchObject({
+      allowedEmailDomains: ['lomi.africa', 'example.org'],
+      allowedEmails: ['boss@lomi.africa'],
+      disablePasswordAuth: true,
+      disableGithubAuth: true,
+    });
+  });
+
+  it('lifts the domain rule only with an explicit *', () => {
+    expect(
+      loadConfig({ ...base, ALLOWED_EMAIL_DOMAINS: '*' }).core.auth
+        .allowedEmailDomains
+    ).toEqual([]);
+  });
+});
+
 describe('cross-field invariants, checked before the transform', () => {
   it('refuses a consuming role with nothing to consume', () => {
     expect(() => loadConfig({ ROLE: 'worker', ENABLED_QUEUES: ' , ' })).toThrow(

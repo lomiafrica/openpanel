@@ -70,6 +70,9 @@ const DEFAULT_KAFKA_HANDLER_RETRY_MAX_MS = 1000;
 const DEFAULT_KAFKA_SASL_MECHANISM: KafkaSaslMechanism = 'scram-sha-512';
 /** `DEV_LOGIN=email/password`; the password may itself contain the separator. */
 const DEV_LOGIN_SEPARATOR = '/';
+/** Staff only unless `ALLOWED_EMAIL_DOMAINS` says otherwise (`*` lifts the rule). */
+const DEFAULT_ALLOWED_EMAIL_DOMAINS = ['lomi.africa'];
+const ANY_EMAIL_DOMAIN = '*';
 
 /** The Kafka events consumer's token. The old `events_kafka` spelling gets its own error (`RENAMED_QUEUE_TOKENS`), not an alias. */
 export const KAFKA_QUEUE_TOKEN = 'events';
@@ -114,6 +117,16 @@ function splitTokens(value: string | undefined): string[] {
     .split(',')
     .map((token) => token.trim())
     .filter(Boolean);
+}
+
+function resolveAllowedEmailDomains(value: string | undefined): string[] {
+  if (value === undefined) {
+    return DEFAULT_ALLOWED_EMAIL_DOMAINS;
+  }
+  const domains = splitTokens(value).map((domain) =>
+    domain.toLowerCase().replace(/^@/, '')
+  );
+  return domains.includes(ANY_EMAIL_DOMAIN) ? [] : domains;
 }
 
 const optionalString = z.preprocess(blankToUndefined, z.string().optional());
@@ -439,6 +452,12 @@ const rawSchema = z.object({
 
   ALLOW_REGISTRATION: optionalString,
   ALLOW_INVITATION: optionalString,
+  /** Comma-separated; unset or blank means `DEFAULT_ALLOWED_EMAIL_DOMAINS`, `*` means any. */
+  ALLOWED_EMAIL_DOMAINS: optionalString,
+  /** Comma-separated exact emails; when set, replaces the domain rule. */
+  ALLOWED_EMAILS: optionalString,
+  DISABLE_PASSWORD_AUTH: trueOrOneSchema,
+  DISABLE_GITHUB_AUTH: trueOrOneSchema,
   /** A one-click sign-in on the login page; refused under NODE_ENV=production. */
   DEV_LOGIN: devLoginSchema,
   GITHUB_CLIENT_ID: stringWithDefault(''),
@@ -874,6 +893,14 @@ function deriveCoreConfig(raw: RawEnv): CoreConfig {
         raw.ALLOW_INVITATION === undefined
           ? undefined
           : raw.ALLOW_INVITATION !== FALSE_STRING,
+      allowedEmailDomains: resolveAllowedEmailDomains(
+        raw.ALLOWED_EMAIL_DOMAINS
+      ),
+      allowedEmails: splitTokens(raw.ALLOWED_EMAILS).map((email) =>
+        email.toLowerCase()
+      ),
+      disablePasswordAuth: raw.DISABLE_PASSWORD_AUTH,
+      disableGithubAuth: raw.DISABLE_GITHUB_AUTH,
       github: {
         clientId: raw.GITHUB_CLIENT_ID,
         clientSecret: raw.GITHUB_CLIENT_SECRET,
